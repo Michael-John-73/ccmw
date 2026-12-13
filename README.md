@@ -8,7 +8,7 @@ This repository accompanies the revised manuscript and provides the locked proto
 
 - [Revised manuscript PDF](manuscript/wam_scirep.pdf) and [LaTeX source](manuscript/wam_scirep.tex)
 - [Supplementary Information PDF](manuscript/supplement/p12_supplement.pdf) and [LaTeX source](manuscript/supplement/p12_supplement.tex)
-- The DOI for the revision archive is `10.5281/zenodo.25161458`. It was reserved for the manuscript, supplement, analysis code and measurement records. The DOI resolves after Zenodo publishes the record.
+- The CCMW-P12 archive contains the versioned GitHub source, revised manuscript and supplement. [Zenodo archive](https://doi.org/10.5281/zenodo.25161458)
 - The published archive for the original study remains available. [Original Zenodo archive](https://doi.org/10.5281/zenodo.23225977)
 
 ### Results added in the revision
@@ -31,9 +31,9 @@ To build the manuscript, run `pdflatex wam_scirep.tex` three times from `manuscr
 
 The primary evaluation kept the WAM model and its multi-message scene construction fixed. Before embedding, the method encodes messages as extended BCH(32,16) codewords. After WAM's DBSCAN clustering, the decoder scores all 65,536 codewords against the region's mean bit logits. A registered identity is accepted when its score exceeds a conformally calibrated threshold. The hypotheses, decision rules and protocol were locked by SHA-256 before testing on 3,000 COCO val2017 images. All four H1–H4 hypotheses were supported. [Watermark Anything (Sander et al., ICLR 2025)](https://github.com/facebookresearch/watermark-anything)
 
-[![Processing flow](figures/fig1_flow.png)](figures/fig1_flow.pdf)
+[![Figure 1. Processing and failure examples](manuscript/previews/figure-1.png)](manuscript/wam_scirep.pdf#page=21)
 
-_Figure 1 — We follow one reserve image (COCO val2017 `000000524108.jpg`, Attribution License, CC BY 2.0) through embedding (a–e) and decoding with calibrated attribution (f–j). The WAM model and its DBSCAN clustering are unchanged. All five registered IDs were accepted. The raw WAM readout of the same image carrying random 32-bit messages recovered 4 of the five messages exactly. The figure illustrates the flow; it is not a statistic._
+_Figure 1. Processing and failures. The upper panels show embedding, detection, clustering and attribution. The lower panels show the ground truth, a merged region, a missed region and a wrong decoded codeword. Source image 000000524108.jpg, COCO val2017, CC BY 2.0._
 
 * * *
 
@@ -65,14 +65,9 @@ All three thresholds use the same conformal rank rule. For each calibration scen
 
 The protocol `configs/protocol_v5.json` (SHA-256 `1b2a2d0fe9a0c7aaa9ecb5bb1557a6ed3c019eb86c90360d84504727748336dd`) was locked at 2026-10-04T13:14:25Z (`configs/protocol_v5_lock.json`). The lock also covers the WAM checkpoints, the per-split image lists and the measurement code; the test images were not measured before the lock. The locks are SHA-256 hashes that we recorded ourselves: they show that the locked files were not changed afterwards, but they do not independently certify when the files were created, because the plans were not deposited with an external registry before testing. The four hypothesis tests are the primary analyses; E1–E4, E3b, R4 and F16 are supplementary analyses with plans locked before measurement; R3 and the H2 estimand analysis are post hoc analyses of existing records.
 
-| | Hypothesis | Locked decision rule | Test result | Verdict | Shown in |
-|---|---|---|---|---|---|
-| H1 | Codebook-constrained soft decoding recovers more messages exactly than WAM raw decoding | Lower bound of BCH16 soft − WAM raw > 0 (h-flip + contrast 1.5, k = 1–5 pooled) | 0.508 → 0.944; +0.435 [+0.424, +0.447] | Supported | Fig. 2 |
-| H2 | Calibrated full-codebook attribution (C) attributes more messages correctly than Hamming-tolerance attribution (A) at ≤ 1% false attribution | One-sided 98.75% upper bounds on scene-level false attribution ≤ 1% for A and C; lower end of the 98.75% interval of Δ_img (C − A) > 0 (mixed scenes) | C 3/3,000 (≤ 0.32%), R 0.802; A 15/3,000 (≤ 0.87%), R_msg 0.579; Δ_img +0.213 [+0.193, +0.233] (R_msg difference +0.223 [+0.203, +0.243]) | Supported | Fig. 3 |
-| H3 | DBSCAN merges messages that are close in Hamming distance; codewords at distance 8 are rarely merged | (1) RAW d = 1 − RAW random > 0; (2) RAW d ≤ 4 − BCH16 nearest > 0 (lower bounds) | (1) +0.883 [+0.872, +0.893]; (2) +0.446 [+0.437, +0.456]; d = 3–4: +0.195 [+0.182, +0.206] | Supported | Fig. 4 |
-| H4 | WAM's multi-message metric overestimates exact message recovery | Lower bound of WAM metric − exact recovery > 0 (h-flip + contrast 1.5) | 0.961 vs 0.508; +0.452 [+0.440, +0.464]; failures: 6.1% missed, 73.7% 1–3-bit, 20.2% ≥4-bit | Supported | Fig. 5 |
+[![Table 1. Pre-specified hypotheses and post hoc analyses](manuscript/previews/table-1.png)](manuscript/wam_scirep.pdf#page=25)
 
-Test set: 3,000 COCO val2017 images; the primary evaluation was run once after the protocol was locked (SHA-256 1b2a2d0f…); checkpoint wam_coco. Intervals: 98.75% image-paired bootstrap (10,000 resamples; Bonferroni over four hypotheses). False-attribution bounds: one-sided Clopper–Pearson 98.75%. R is pooled over messages (R_msg); the H2 decision statistic Δ_img is the mean per-image difference in correct attribution. H3 (1) and H4 are expected from the definitions of DBSCAN (ε = 1) and of the WAM metric; their information is in the size and causes. The distance 3–4 difference (H3), the failure decomposition (H4) and the pooled H2 difference are post hoc analyses of the test records.
+_Table 1. Hypotheses, pre-specified decisions and test results. The lower panel lists post hoc analyses of locked records._
 
 ## 3. Setup
 
@@ -126,6 +121,7 @@ reports/analysis/     summary results (JSON) of every stage
 figures/              Original figures, tables, algorithms and Figure 1 data
 manuscript/           Revised manuscript PDF, LaTeX source and figure assets
 manuscript/supplement/ Supplementary Information PDF, LaTeX source, figures and tables
+manuscript/previews/  Figures 1–5 and Tables 1–2 rendered from the revised manuscript PDF
 ```
 
 | Stage | Script | Images | GPU | Output (`reports/analysis/`) |
@@ -152,7 +148,7 @@ manuscript/supplement/ Supplementary Information PDF, LaTeX source, figures and 
 | Algorithms 1–2 | `figures/build_algorithms.py` | result files | no | `figures/algorithms.tex` |
 | README | `build_readme.py` | result files | no | `README.md` |
 
-The scripts write their per-image records (`*.jsonl.gz`) and summaries to `/workspace/wam/artifacts/<stage>/`; we copied the summaries into `reports/analysis/`. The original scripts can regenerate the per-image records. Selected records for checking the manuscript results are included in the revision archive packet. V3 and V4 stop if any locked hash differs; E1–E4, E3b, R4 and F16 also check their addendum locks. R3, the development H3 recomputation and the Figure 3 curves reuse existing records without new measurement. The original-study numbers are generated from the files above by `scripts/build_readme.py`. The revision summary follows the revised manuscript and Supplementary Information. Run `python scripts/build_readme.py --check` to verify the generated README.
+The scripts write their per-image records (`*.jsonl.gz`) and summaries to `/workspace/wam/artifacts/<stage>/`; we copied the summaries into `reports/analysis/`. The original scripts can regenerate the per-image records. The review packet supplied with the manuscript contains selected measurement records. V3 and V4 stop if any locked hash differs; E1–E4, E3b, R4 and F16 also check their addendum locks. R3, the development H3 recomputation and the Figure 3 curves reuse existing records without new measurement. The original-study numbers are generated from the files above by `scripts/build_readme.py`. The revision summary follows the revised manuscript and Supplementary Information. Run `python scripts/build_readme.py --check` to verify the generated README.
 
 ## 7. Results (3,000 test images, `wam_coco`, unless stated)
 
@@ -160,9 +156,9 @@ The scripts write their per-image records (`*.jsonl.gz`) and summaries to `/work
 
 Under h-flip + contrast 1.5, the decision condition, exact recovery rose from 0.508 (WAM raw) to 0.944 (BCH16 soft), +0.435 [+0.424, +0.447]. The gain was significant after Holm correction in 25 of 26 conditions. With `wam_mit` the difference was +0.259 [+0.248, +0.271]. BCH21 soft reached 0.909.
 
-[![H1](figures/fig2_h1.png)](figures/fig2_h1.pdf)
+[![Figure 2. Exact message recovery across distortions and primary-condition comparisons](manuscript/previews/figure-2.png)](manuscript/wam_scirep.pdf#page=22)
 
-_Figure 2 — (a) Exact recovery of WAM raw decoding and BCH16 soft decoding for the 26 distortions (k = 1–5 pooled). (b) Paired differences in the decision condition, each removing one candidate explanation of the gain._
+_Figure 2. Exact message recovery (H1). Panel (a) pools one to five messages over 3,000 images. Filled circles indicate significance after Holm adjustment. Panel (b) shows paired differences and 98.75% image-bootstrap intervals for the primary distortion._
 
 | Comparison (decision condition) | Difference [98.75% CI] | What it tests |
 |---|---|---|
@@ -218,9 +214,9 @@ Holm-adjusted p for BCH16 soft − WAM raw (the bootstrap p cannot fall below 1/
 
 FA counts scenes in which a registered ID absent from the scene is accepted; a region of one embedded user decoded as another embedded user lowers R but is not counted in FA. B and C differ in message representation, candidate set and acceptance score, so their comparison is between complete pipelines. R is pooled over the 3,442 registered eligible messages; the pooled differences are R(C) − R(A) = +0.223 [+0.203, +0.243] and R(C) − R(B) = +0.650 [+0.625, +0.675] (image-level bootstrap, post hoc). The locked H2 decision statistic is the mean per-image difference over the 1,915 images with at least one registered eligible message: +0.213 [+0.193, +0.233] for C − A (per-image means 0.792 and 0.579) and +0.637 [+0.611, +0.662] for C − B. In the sensitivity analysis E2, the null scores from regions of near-miss messages were excluded from the existing records before recalibration (no new scenes; the near-miss messages stay embedded); A then calibrates to t = 3 (R = 0.717) and R(C) − R(A) = +0.085 [+0.071, +0.099] pooled (+0.083 [+0.068, +0.098] per image). Over 2,000 resamples of the calibration scenes, τ_C ranged from 37.2 to 71.2 (5th–95th percentile), with a median test false-attribution rate of 0.10% (95th percentile 0.30%) (R3).
 
-[![H2](figures/fig3_h2.png)](figures/fig3_h2.pdf)
+[![Figure 3. Calibrated registry attribution and near-miss sensitivity](manuscript/previews/figure-3.png)](manuscript/wam_scirep.pdf#page=23)
 
-_Figure 3 — (a) False attribution versus pooled correct attribution as the threshold varies (descriptive); diamonds mark the thresholds calibrated beforehand; the 1% line is the H2 criterion, which applies to the upper confidence bound, not to the observed rate. (b) Sensitivity analysis E2: pooled correct attribution at the calibrated thresholds with the locked null scores and with the null scores of near-miss messages excluded; differences are pooled with image-level bootstrap intervals._
+_Figure 3. Registry attribution (H2). Diamonds show thresholds from the 1,000-image calibration set. The 1% criterion applies to the confidence bound. The E2 analysis excludes near-miss null scores while retaining the embedded messages._
 
 ### H3 — Merging of nearby messages
 
@@ -238,17 +234,17 @@ H3 (1), RAW d = 1 − RAW random: +0.883 [+0.872, +0.893]; H3 (2), RAW d ≤ 4 �
 | BCH16 | 8 (nearest codewords) | 0.005 | 0.015 |
 | BCH16 | random codewords | 0.000 | 0.000 |
 
-[![H3](figures/fig4_h3.png)](figures/fig4_h3.pdf)
+[![Figure 4. DBSCAN merge rates and paired differences by Hamming distance](manuscript/previews/figure-4.png)](manuscript/wam_scirep.pdf#page=23)
 
-_Figure 4 — (a) DBSCAN merge rate of two messages in one image versus their Hamming distance, compared with the nearest BCH16 codeword pairs and random pairs. (b) Differences from the nearest BCH16 pairs (post hoc); distance 1 is expected from ε = 1._
+_Figure 4. Merging of nearby messages (H3). Panel (a) shows merge rates by distance. Panel (b) shows raw minus nearest BCH16 merge rates with 98.75% bootstrap intervals and the post hoc pooled contrast for distances 3–4._
 
 ### H4 — Overestimation by the WAM metric
 
 In the decision condition, WAM's multi-message metric (bit accuracy over the clusters found) was 0.961 while exact recovery was 0.508; difference +0.452 [+0.440, +0.464]. Of the failed messages, 6.1% were missed, 73.7% were found with 1–3 bit errors and 20.2% with at least 4 bit errors (R3). The 17 distortions with a WAM metric of at least 0.90 span exact recovery from 0.173 to 0.808. A panoptic-quality-style metric was the same for both decoders (0.945 and 0.945).
 
-[![H4](figures/fig5_h4.png)](figures/fig5_h4.pdf)
+[![Figure 5. Bit accuracy versus exact recovery and the breakdown of message errors](manuscript/previews/figure-5.png)](manuscript/wam_scirep.pdf#page=24)
 
-_Figure 5 — (a) WAM metric versus exact recovery for the 26 distortions; dashed line, equality. (b) Outcome of every embedded message (post hoc): exact, 1–3 bit errors, ≥ 4 bit errors, or missed._
+_Figure 5. Bit accuracy and exact recovery (H4). The red point in panel (a) marks the primary distortion. Panel (b) breaks down outcomes among eligible messages using the best assigned cluster for each message._
 
 ### Image quality and computational cost (reserve images, supplementary)
 
@@ -256,12 +252,9 @@ On 500 reserve images the PSNR of BCH16 embedding differed from raw embedding by
 
 ### Forgery by an attacker who knows the public codebook (500 reserve images, supplementary)
 
-| Distortion | Target regions | Legitimate attribution PUB / KEY | KEY − PUB (98.75% CI) | Targeted impersonation, PUB | Targeted impersonation, KEY: regions (upper bound, independent regions) | Targeted impersonation, KEY: images with ≥ 1 successful region (upper bound) | Framing another registered user, KEY: K0 / median of 1,000 keys [5–95%] | Expected N/65,536 × R_legit |
-|---|---|---|---|---|---|---|---|---|
-| None | 2,500 | 0.999 / 0.998 | −0.002 [−0.004, 0.000] | 2,498/2,500 | 0/2,500 (≤ 0.18%) | 0/500 (≤ 0.87%) | 1.64% / 1.48% [0.84%, 2.36%] | 1.52% |
-| H-flip + contrast 1.5 | 2,500 | 0.945 / 0.948 | +0.002 [−0.006, +0.011] | 2,363/2,500 | 0/2,500 (≤ 0.18%) | 0/500 (≤ 0.87%) | 1.60% / 1.44% [0.80%, 2.24%] | 1.44% |
+[![Table 2. Forgery with a public codebook and post hoc event breakdown](manuscript/previews/table-2.png)](manuscript/wam_scirep.pdf#page=26)
 
-Supplementary analysis on the 500 reserve images (plan locked before measurement). Attacker: same WAM embedder, public codebook and decoding rule, public ID of the target; no key and no detector queries. PUB: ID = codeword index; KEY: secret permutation of IDs to codewords. Rates are per forged region (five regions per image) unless stated otherwise; region-level upper bounds treat regions as independent, the image-level column does not. Method C with the locked threshold and the registry of 1,000 IDs. This table covers the original public-codeword forgery experiment.
+_Table 2. Forgery with a public codebook. The lower panel gives image-level other-user attribution with 95% intervals and the breakdown across 1,000 keys._
 
 The revision reports the fixed copy, replay, blur and reconstruction tests in Supplementary Fig. S7 and Table S12.
 
