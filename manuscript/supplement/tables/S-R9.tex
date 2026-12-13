@@ -1,0 +1,37 @@
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{CUDA median timing. At 256 px and batch 1, five regions with one shared payload took an estimated 76.79 ms per image. The sum includes amortized BCH16 decoding and excludes input reading and preprocessing. Comp. includes embedding and compositing for the indicated number of regions carrying the same payload. DB covers clustering and region statistics. The last column gives peak image-stage memory. Decoder times are normalized from 4,096 regions. BCH16 includes the registry check and BCH21 ends after the codebook search.}
+\label{tab:s-r9}
+\par\smallskip\textbf{Image stages (ms/image)}\par\smallskip
+\begin{tabular}{@{}rrrrrrrrrrr@{}}
+\toprule
+px & Batch & Embed & Comp. 1 & Comp. 5 & Comp. 9 & Detect & DB 1 & DB 5 & DB 9 & GiB \\
+\midrule
+256 & 1 & 12.68 & 9.98 & 57.39 & 107.38 & 14.12 & 4.23 & 5.28 & 5.05 & 0.441 \\
+256 & 16 & 3.23 & 3.26 & 16.25 & 29.20 & 6.32 & 0.66 & 1.07 & 1.76 & 1.390 \\
+512 & 1 & 10.30 & 12.29 & 53.42 & 101.11 & 13.79 & 4.18 & 4.80 & 5.26 & 0.449 \\
+512 & 16 & 3.43 & 3.46 & 17.24 & 31.17 & 6.34 & 0.64 & 1.14 & 1.79 & 1.431 \\
+1024 & 1 & 10.31 & 10.86 & 57.84 & 109.65 & 14.74 & 7.16 & 4.30 & 6.71 & 0.536 \\
+1024 & 16 & 4.52 & 4.69 & 23.22 & 41.82 & 6.36 & 0.77 & 1.09 & 1.87 & 2.305 \\
+2048 & 1 & 12.87 & 13.58 & 76.09 & 129.77 & 19.93 & 4.58 & 7.71 & 4.98 & 0.993 \\
+2048 & 8 & 8.93 & 9.62 & 47.48 & 85.01 & 6.64 & 0.63 & 1.04 & 1.80 & 4.280 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\par\smallskip\textbf{Decoding}\par\smallskip
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Decoder & ms/1,000 regions & Peak GiB \\
+\midrule
+A, Hamming search (1,000 IDs) & 0.166 & 0.400 \\
+B, registry correlation (1,000 IDs) & 0.087 & 0.402 \\
+A, Hamming search (60,000 IDs) & 0.607 & 1.307 \\
+B, registry correlation (60,000 IDs) & 1.818 & 1.315 \\
+C, BCH16 search and registry check & 1.968 & 1.402 \\
+BCH21, codebook search only & 67.504 & 4.698 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\end{table}

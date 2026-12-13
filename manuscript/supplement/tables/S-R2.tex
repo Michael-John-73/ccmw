@@ -1,0 +1,30 @@
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Recovery relative to unweighted correlation (D0), in percentage points with 97.5\% paired bootstrap intervals. D1 uses pooled gain-to-variance weights per bit. D2 fits those weights per distortion and assumes the distortion is known. D3 uses the full covariance matrix and a codeword-dependent quadratic term. D4 divides each bit logit by its within-region standard deviation. For equivalence, the interval must lie strictly within $\pm 1$ percentage point. For improvement, its lower limit must be positive and the one-sided Holm-adjusted $p$ value below 0.05 across 16 comparisons.}
+\label{tab:s-r2}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Codebook & Decoder & Difference [CI] & Holm $p$ & Equivalent & Improves \\
+\midrule
+BCH16 & D1 & -0.25 [-0.28, -0.22] & 1.0000 & Yes & No \\
+BCH16 & D2 & -0.27 [-0.31, -0.23] & 1.0000 & Yes & No \\
+BCH16 & D3 & -0.24 [-0.27, -0.20] & 1.0000 & Yes & No \\
+BCH16 & D4 & -1.37 [-1.42, -1.32] & 1.0000 & No & No \\
+BCH21 & D1 & -0.37 [-0.40, -0.33] & 1.0000 & Yes & No \\
+BCH21 & D2 & -0.54 [-0.58, -0.49] & 1.0000 & Yes & No \\
+BCH21 & D3 & -0.33 [-0.37, -0.29] & 1.0000 & Yes & No \\
+BCH21 & D4 & -1.67 [-1.73, -1.61] & 1.0000 & No & No \\
+RND16 & D1 & -0.27 [-0.30, -0.24] & 1.0000 & Yes & No \\
+RND16 & D2 & -0.31 [-0.35, -0.27] & 1.0000 & Yes & No \\
+RND16 & D3 & -0.28 [-0.32, -0.25] & 1.0000 & Yes & No \\
+RND16 & D4 & -1.40 [-1.46, -1.35] & 1.0000 & No & No \\
+REP16 & D1 & -0.22 [-0.27, -0.18] & 1.0000 & Yes & No \\
+REP16 & D2 & -0.37 [-0.43, -0.31] & 1.0000 & Yes & No \\
+REP16 & D3 & -0.16 [-0.22, -0.10] & 1.0000 & Yes & No \\
+REP16 & D4 & -1.94 [-2.03, -1.86] & 1.0000 & No & No \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\end{table}

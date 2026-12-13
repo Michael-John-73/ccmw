@@ -144,9 +144,21 @@ def values():
 
 TEMPLATE = r"""# CCMW — Codebook-Constrained soft decoding and calibrated attribution for localized Multi-message Watermarks
 
-We provide the code, the locked execution protocol, the result files, figures and tables for the paper
+We provide the code, the locked execution protocol, the result files, figures and tables for the paper. The sections below document the original study.
 
-> **Codebook-constrained soft decoding improves message recovery and user attribution in localized image watermarks**
+> **Codebook-constrained soft decoding improves message recovery and attribution in localized watermarks**
+
+## Revised manuscript and supplementary information
+
+- [Revised manuscript PDF](manuscript/wam_scirep.pdf) and [LaTeX source](manuscript/wam_scirep.tex)
+- [Supplementary Information PDF](manuscript/supplement/p12_supplement.pdf) and [LaTeX source](manuscript/supplement/p12_supplement.tex)
+- [Versioned Zenodo archive](https://doi.org/10.5281/zenodo.25161458) with the manuscript, supplement, revised analysis code, and the accompanying `p12_review_records.zip`
+- [Original archive](https://doi.org/10.5281/zenodo.23225977)
+
+The revision reports additional experiments on irregular and overlapping watermark regions, larger inputs, an independent image dataset, registry size, decoding alternatives, fixed attack tests, and runtime and memory. The original H1–H4 decisions are preserved. The revised PDF and Supplementary Information describe the scope and results of the added experiments.
+
+To build the manuscript, run `pdflatex wam_scirep.tex` three times from `manuscript/`. Run `pdflatex p12_supplement.tex` three times from `manuscript/supplement/` to build the supplement.
+
 
 We do **not** propose a new watermarking model, and we do not retrain one. We keep [Watermark Anything (WAM)](https://github.com/facebookresearch/watermark-anything) (Sander et al., ICLR 2025) and its multi-message scene construction unchanged and change only two steps: (i) before embedding, messages are restricted to the codewords of the extended BCH(32,16) code; (ii) after WAM's DBSCAN clustering, every region is decoded by soft maximum-likelihood search over all 65,536 codewords, and an identity is accepted only if it is registered and its score exceeds a conformally calibrated threshold. We fixed the hypotheses, decision rules and protocol before testing, recorded them by SHA-256, and tested four hypotheses (H1–H4) on @@ntest@@ COCO val2017 test images. All four were supported.
 

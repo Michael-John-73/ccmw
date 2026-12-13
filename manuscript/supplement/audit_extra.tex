@@ -1,0 +1,74 @@
+\subsection*{Distinct messages and processing cost}
+We used the first DIV2K image from the timing study at each input size, batch size one and the same masks for each pair. We drew nine distinct BCH16 identifiers without replacement (seed 20261213). For $k=5$ and $9$, we either repeated the first identifier or assigned a different identifier to each square. With one square the two designs coincide. The image and the first identifier were fixed, so these timings describe a workload and cannot estimate variation across images or codebooks.
+
+We timed each stage separately with CUDA events on the RTX 5080. After two warm-up calls we made 20, 10, 5 and 3 timed calls at 256, 512, 1,024 and 2,048 pixels, respectively. Composition includes all $k$ embedding calls. Clustering includes DBSCAN and region statistics. The pipeline column times a separate call from embedding through clustering. It excludes input loading, preprocessing and codebook search. Peak allocated memory includes resident inputs, model weights and benchmark buffers. The number of clusters is measured before decoding.
+
+\begin{table}[H]\centering\footnotesize
+\caption{Effect of repeating or changing the message across regions (post hoc). Times are medians in ms per image. Peak memory is in GiB.}\label{tab:distinct}
+\begin{tabular}{@{}rrrrrrrrr@{}}\toprule
+Pixels & $k$ & IDs & Clusters & Compose & Detect & Cluster & Pipeline & Peak\\\midrule
+256 & 1 & 1 & 1 & 12.36 & 17.80 & 4.88 & 35.48 & 0.453\\
+256 & 5 & 1 & 1 & 62.71 & 16.91 & 4.92 & 84.30 & 0.453\\
+256 & 5 & 5 & 5 & 59.86 & 16.82 & 6.49 & 82.46 & 0.453\\
+256 & 9 & 1 & 1 & 112.34 & 15.93 & 6.51 & 133.54 & 0.453\\
+256 & 9 & 9 & 9 & 103.34 & 15.47 & 5.73 & 125.40 & 0.453\\
+512 & 1 & 1 & 1 & 11.92 & 14.76 & 5.08 & 31.03 & 0.466\\
+512 & 5 & 1 & 1 & 57.30 & 17.25 & 4.68 & 80.87 & 0.466\\
+512 & 5 & 5 & 5 & 59.43 & 15.32 & 5.59 & 81.17 & 0.466\\
+512 & 9 & 1 & 1 & 106.97 & 15.18 & 5.80 & 131.50 & 0.466\\
+512 & 9 & 9 & 9 & 107.84 & 15.79 & 5.56 & 142.92 & 0.466\\
+1,024 & 1 & 1 & 1 & 11.70 & 26.70 & 7.53 & 32.85 & 0.558\\
+1,024 & 5 & 1 & 1 & 60.33 & 15.28 & 4.99 & 79.94 & 0.558\\
+1,024 & 5 & 5 & 5 & 58.53 & 15.86 & 5.21 & 79.82 & 0.558\\
+1,024 & 9 & 1 & 1 & 111.31 & 16.35 & 5.70 & 125.10 & 0.558\\
+1,024 & 9 & 9 & 9 & 106.85 & 16.14 & 5.87 & 127.07 & 0.558\\
+2,048 & 1 & 1 & 1 & 15.55 & 16.15 & 4.98 & 35.92 & 1.051\\
+2,048 & 5 & 1 & 1 & 77.10 & 15.28 & 5.61 & 98.22 & 1.051\\
+2,048 & 5 & 5 & 5 & 81.00 & 17.70 & 5.88 & 96.18 & 1.051\\
+2,048 & 9 & 1 & 1 & 148.89 & 13.60 & 5.46 & 154.92 & 1.051\\
+2,048 & 9 & 9 & 10 & 132.05 & 14.64 & 5.75 & 160.16 & 1.051\\
+\bottomrule\end{tabular}\end{table}
+
+\subsection*{Dependence within batches}\label{audit:batches}
+
+We resampled the 120 original COCO test batches of 25 images with replacement 10,000 times, keeping methods paired and thresholds fixed. We recomputed the means over eligible images in each draw. For H1, H2, the two H3 contrasts in Table~1 order and H4, the post hoc central 98.75\% intervals were $[0.4221,0.4486]$, $[0.1933,0.2326]$, $[0.8723,0.8930]$, $[0.4376,0.4552]$ and $[0.4394,0.4639]$.
+
+For A and C, respectively, 15 and 3 batches contained false attributions. The 98.75th percentiles of the resampled scene rates were 0.80\% and 0.23\%. These descriptive percentiles are sensitive to sparse events. They do not replace the pre-specified binomial bounds or establish exchangeability.
+
+\clearpage
+\subsection*{Quality within individual regions}
+We used the same 1,000 COCO test images, payloads and masks as in the quality study. Each row describes one square in the final composite. We calculated peak signal-to-noise ratio (PSNR) over pixels in that square and structural similarity (SSIM) over valid $11\times11$ Gaussian windows centred in it. A window can include surrounding pixels. We resampled paired images 10,000 times for each SSIM contrast. Intervals are pointwise. The per-image values are in \nolinkurl{audit_masks.jsonl.gz}.
+
+\begin{table}[H]\centering\footnotesize
+\caption{Quality by mask position (post hoc). PSNR is in dB. $\Delta$ is BCH16 minus raw SSIM. Positions follow the embedding order.}\label{tab:masks}
+\begin{tabular}{@{}rrrrrrrr@{}}\toprule
+$k$ & Slot & Raw PSNR & BCH16 PSNR & Raw SSIM & BCH16 SSIM & $\Delta$ & 98.75\% interval\\\midrule
+1 & 1 & 38.510 & 38.509 & 0.96544 & 0.96541 & $-0.000027$ & $[-0.000110, +0.000053]$\\
+3 & 1 & 38.510 & 38.509 & 0.96544 & 0.96541 & $-0.000027$ & $[-0.000110, +0.000053]$\\
+3 & 2 & 38.104 & 38.103 & 0.96314 & 0.96311 & $-0.000031$ & $[-0.000123, +0.000054]$\\
+3 & 3 & 38.568 & 38.541 & 0.96508 & 0.96512 & $+0.000042$ & $[-0.000041, +0.000132]$\\
+5 & 1 & 38.510 & 38.509 & 0.96544 & 0.96541 & $-0.000027$ & $[-0.000110, +0.000053]$\\
+5 & 2 & 38.104 & 38.103 & 0.96314 & 0.96311 & $-0.000031$ & $[-0.000123, +0.000054]$\\
+5 & 3 & 38.568 & 38.541 & 0.96508 & 0.96512 & $+0.000042$ & $[-0.000041, +0.000132]$\\
+5 & 4 & 38.269 & 38.266 & 0.96420 & 0.96420 & $+0.000002$ & $[-0.000080, +0.000082]$\\
+5 & 5 & 36.778 & 36.779 & 0.97089 & 0.97090 & $+0.000009$ & $[-0.000060, +0.000076]$\\
+\bottomrule\end{tabular}\end{table}
+
+Masks and payloads at a given position are reused as $k$ increases. The same position can therefore give the same measurements at several values of $k$. The intervals describe nine paired contrasts, not nine independent experiments.
+
+\subsection*{Equal nearest distances}
+The 8/8 design set the distance to a selected reference word. We calculated the minimum distance over \emph{all} 1,000 registry entries. We retained a scene only if it contained at least one unregistered message and every such message, regardless of visibility, had nearest distance eight in both representations. We held each method's threshold fixed at its value from the full 8/8 calibration sample. The same test images enter all four rows. This restriction changes the mixture of scenes and does not preserve the marginal calibration guarantee for the subset.
+
+The subset contained 400 of 3,000 images and 507 unregistered messages per representation. No unregistered test message in the 12/12 design had nearest distance 12, so that design supplies no analogous subset.
+
+\begin{table}[H]\centering\footnotesize
+\caption{Attribution at actual nearest distance eight (post hoc). FA is the share of scenes with at least one absent ID accepted. The upper bound is the pointwise one-sided 98.75\% exact binomial bound. $R$ is recovery among eligible registered positions.}\label{tab:matched}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Method & FA events/scenes & FA & Upper bound & Hits/eligible & $R$\\\midrule
+A & 0/400 & 0.00\% & 1.09\% & 355/519 & 68.40\%\\
+B & 0/400 & 0.00\% & 1.09\% & 342/519 & 65.90\%\\
+Bp & 2/400 & 0.50\% & 2.02\% & 304/519 & 58.57\%\\
+C & 2/400 & 0.50\% & 2.02\% & 424/519 & 81.70\%\\
+\bottomrule\end{tabular}\end{table}
+
+A and B use raw messages. Bp and C use the same BCH16 observations and maximum inner product. Bp searches the registry alone. C first searches the entire codebook and then checks membership. The paired scene identifiers and fixed thresholds are supplied in \nolinkurl{audit_matched.json}.

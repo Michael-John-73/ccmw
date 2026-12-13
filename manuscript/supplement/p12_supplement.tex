@@ -1,0 +1,343 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,booktabs,float,graphicx,amsmath,amssymb,url,caption}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Supplementary Information: Codebook-constrained soft decoding},pdfauthor={Hyeong Gyun Yun and Hye Young Kim}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\tablename}{Supplementary Table}
+\renewcommand{\figurename}{Supplementary Fig.}
+\renewcommand{\footnotesize}{\fontsize{9.3}{11.25}\selectfont}
+\captionsetup{font=small,labelfont=bf,labelsep=period,justification=raggedright,singlelinecheck=false}
+\captionsetup[table]{position=top,skip=6pt}
+\captionsetup[figure]{position=bottom,skip=5pt}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.10}
+\raggedbottom
+\raggedright
+\setlength{\parskip}{.45em}
+\setlength{\intextsep}{7pt plus 2pt minus 2pt}
+\setlength{\parindent}{0pt}
+\begin{document}
+{\huge\bfseries Supplementary Information\par}
+\medskip
+{\Large Codebook-constrained soft decoding improves message recovery and attribution in localized watermarks\par}
+\smallskip
+{\large Hyeong Gyun Yun and Hye Young Kim\par}
+\section*{Scope and interpretation}
+The original V4 test records determine the four primary decisions (H1--H4). The original F16 records supply the forgery outcomes. The additional experiments use the revision protocol. We report their estimates separately from the original results. The amendment register documents changes made after data collection.
+
+A false attribution (FA) occurs when an image receives at least one registered identity absent from the scene. The FA rate is the fraction of test images with such an event. Registered recovery ($R$) is the pooled fraction of eligible registered messages recovered correctly. The usual eligibility rule requires at least 1,000 visible pixels per message. An eligible message without a detected region counts as a failure.
+
+Unless otherwise specified, FA limits are one-sided 98.75\% Clopper--Pearson bounds. Image-cluster bootstrap intervals resample images with their repeated observations. Some random transforms share a draw within a 25-image group for a given condition and message count. These intervals do not separately estimate variation across shared transform draws. The calibration guarantee is marginal and assumes exchangeability for a fixed method and registry.
+
+The Bp near-miss sweep, image-level F16 intervals, key sensitivity reanalysis, spatial H2 error counts and local SSIM measurements are post hoc. The supplementary absolute recovery and merge intervals use archived observations.
+\section*{Contents}
+\begin{tabular}{@{}lr@{}}
+\toprule Topic & Page\\\midrule
+1. Recovery across scene designs & \pageref{sec:fig1}\\
+2. Logit residuals and noise-aware decoding & \pageref{sec:fig2}\\
+3. Attribution of near-miss messages & \pageref{sec:fig3}\\
+4. Registry size and calibration & \pageref{sec:fig4}\\
+5. Region matching and visibility & \pageref{sec:fig5}\\
+6. Codebook structure, seeds and image quality & \pageref{sec:fig6}\\
+7. Attribution under fixed attacks & \pageref{sec:fig7}\\
+8. Processing time and memory & \pageref{sec:fig8}\\
+Distortion-specific FA bounds & \pageref{sec:fa}\\
+Seed sensitivity and regional measurements & \pageref{sec:regional}\\
+Absolute merge and recovery rates & \pageref{sec:h3cells}\\
+Additional analyses & \pageref{sec:extra}\\
+Reproducibility and checksums & \pageref{sec:repro}\\
+Amendment register & \pageref{sec:amendments}\\
+Archived measurements and analysis code & \pageref{sec:records}\\
+\bottomrule\end{tabular}
+\clearpage
+\section*{1. Recovery across scene designs}\label{sec:fig1}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/S-R1.pdf}
+\caption{Exact recovery by mask area (A), shape (B), overlap (C), input resolution (D) and dataset (E). Points show the fraction of eligible messages recovered. Bars give 98.75\% image-cluster bootstrap intervals. A--D use six distortions, E uses 26. The number of messages is $k$.}\label{fig:s1}
+\end{figure}
+\begingroup\renewcommand{\arraystretch}{1.0}
+\input{tables/S-R1.tex}
+\endgroup
+A--D use no distortion, horizontal flip with contrast 1.5, JPEG 80, a $7\times7$ median filter, resizing by 0.5 and rotation by $+10$ degrees. In C, a later patch overwrites the first. In D, all 900 DIV2K centre crops required upsampling for 2,048 pixels. WAM processed them internally at 256 pixels.
+\clearpage
+\section*{2. Logit residuals and noise-aware decoding}\label{sec:fig2}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/S-R2.pdf}
+\caption{Calibration diagnostics and test-set decoding. A compares standardised logit residuals with normal quantiles. B shows fitted bit gain and the mean signal-to-noise ratio (SNR). C shows absolute off-diagonal residual correlations. Flip denotes horizontal flip, C contrast 1.5, J JPEG 80 and Persp.\ perspective distortion. Combined denotes JPEG 80, brightness 1.5 and crop 0.5. D shows the change from D0 in percentage points (pp) with paired 97.5\% bootstrap intervals. Shading marks the equivalence range.}\label{fig:s2}
+\end{figure}
+\begingroup\renewcommand{\arraystretch}{1.0}
+\clearpage
+\input{tables/S-R2.tex}
+We required 90\% cluster purity and at least 1,000 visible pixels in the assigned mask. Residuals use pooled per-bit gains and variances. We drew up to two million residuals with replacement for each quantile plot. Small mean correlations alone do not establish Gaussian noise or independence.
+\input{tables/S-R2-residuals.tex}
+\endgroup
+\clearpage
+\section*{3. Attribution of near-miss messages}\label{sec:fig3}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/S-R3.pdf}
+\caption{False attribution (A) and registered recovery (B) by distance in bits to a chosen registered reference. The dashed Bp sweep is post hoc. C shows recalibrated H2 operating points on the original scene design. The two Bp scores use the largest inner product or the gap between the two largest values. Each method has its own calibration.}\label{fig:s3}
+\end{figure}
+\subsection*{What the distance labels mean}
+The generator sets the distance to one registered reference word. The nearest registry entry may be closer. In the 8/8 test, 2,395 of 3,719 unregistered RAW messages were within seven bits of a registry entry. All 3,719 BCH16 messages had nearest distance eight. In the 12/12 test, the nearest distances for 3,787 unregistered messages were 3--9 bits for RAW and eight for BCH16. Neither family had a nearest distance of 12. The five variants use different samples.
+Supplementary Table~S22 examines a post hoc subset matched on actual nearest distance.
+\input{tables/S-R3.tex}
+On the supplementary H2 test images, method C at the original threshold recovered 2,759/3,442 registered messages with FA in 3/3,000 scenes. Recalibration on 1,000 images yielded 2,759/3,442 recoveries and FA in 3/3,000 scenes.
+\clearpage
+\section*{4. Registry size and calibration}\label{sec:fig4}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/S-R4.pdf}
+\caption{Registry size and calibration in Open Images. A shows FA and its one-sided 98.75\% upper limit, B shows registered recovery, and C compares the observed finite-null frequency for method C with the independence prediction. The bars in C show two-sided 98.75\% exact intervals. D--F show medians and 5th--95th percentiles of finite thresholds over calibration subsets. $N$ is the number of registered IDs.}\label{fig:s4}
+\end{figure}
+The nested registries share the first 1,000 identities as the pool of registered targets. Unregistered messages exclude every entry in the largest registry. Larger registries therefore introduce additional candidates while retaining the same target population.
+\input{tables/S-R4.tex}
+Only a finite null score can contribute an FA under the strict acceptance rule. A finite score need not exceed the threshold. The independence prediction extrapolates the observed frequency of finite method-C scores at 1,000 IDs. Each point uses the same 10,000 images with one assigned condition per image. The prediction tests an approximation and does not bound FA.
+\input{tables/S-R4-tau.tex}
+We drew 2,000 calibration subsets of each size without replacement within a draw and kept the test set fixed. A subset of size 5,000 contains the entire calibration set on every draw. Zero observed exceedances do not imply a zero probability of exceedance on future data.
+\clearpage
+\section*{5. Region matching and visibility}\label{sec:fig5}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/S-R6.pdf}
+\caption{Decoding errors among assigned H1 regions by intersection over union (IoU) with the assigned mask (A), recovery among eligible message slots (B) and the fraction of slots retained at each visibility cutoff (C). Bars give 98.75\% binomial intervals in A and image-cluster bootstrap intervals in B. All five decoders share the same visibility masks.}\label{fig:s5}
+\end{figure}
+\subsection*{Which messages enter the denominator?}
+We assign each detected cluster to the message with the largest positive mask overlap. In panel A, each assigned cluster contributes one observation even when several clusters map to a single message. A misplaced region can contain the wrong message or an incorrect bit string. In panel B, each eligible message contributes at most one success if any assigned cluster recovers it. Panel C gives the denominator retained at each cutoff.
+\input{tables/S-R6.tex}
+\subsection*{Spatially matched H2 attribution (post hoc)}
+H1 counts incorrectly decoded messages among assigned regions. The IoU bins include the left endpoint and the last bin also includes 1. Region-level intervals ignore within-image dependence. For H2, we matched each assigned BCH16 region to its registered slot at IoU $\geq 0.5$ and applied method C with the original registry and threshold.
+Of 3,025 matched regions, 2,739 produced an accepted identity. Of these, 2 (0.073\%) were incorrect. The number of errors involving an ID present elsewhere in the scene was 0. The remaining 2 involved absent IDs.
+\subsection*{Visibility cutoff for BCH16 recovery}
+Both evaluations counted 882,976 successes. The cutoff removed 87,275 of 1,170,000 message slots, leaving 1,082,725. Recovery was 75.47\% across all slots and 81.55\% among eligible slots.
+\clearpage
+\section*{6. Codebook structure, seeds and image quality}\label{sec:fig6}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/S-R7.pdf}
+\caption{Recovery across codebooks (A), distribution of nearest-neighbour Hamming distances (B) and image quality (C--G). A and C--G show 98.75\% image-cluster bootstrap intervals. Seeds 1--5 are additional RND16 codebooks. Full denotes one message over the entire image. C and D report peak signal-to-noise ratio (PSNR) on the entire image and the union of embedded masks. E and F report structural similarity (SSIM) and learned perceptual image patch similarity (LPIPS).}\label{fig:s6}
+\end{figure}
+Supplementary Table~S16 gives seed sensitivity by distortion. The random codebooks have the same number of entries as BCH16. The original random codebook and the five additional seeds are distinct.
+\input{tables/S-R7.tex}
+\input{tables/S-R7-measurements.tex}
+To measure image quality we embedded 1, 3 or 5 messages in square masks, or one message over the whole image. Full-image metrics use all pixels or all valid window centres. Region PSNR pools squared error over the union of masks. Each pair uses the same source image and layout. Higher PSNR and SSIM indicate closer agreement with the source, while lower LPIPS and maximum error indicate smaller changes.
+\clearpage
+\input{tables/S-R7-paired.tex}
+\input{tables/S-R7-v4-intervals.tex}
+The V4 estimates pool original test records. The supplementary COCO row in Table~S1 uses independently evaluated RV2 observations. The two estimates have separate sources. In Table~S18 the random BCH16 control has no observed mergers and still has a positive upper confidence limit in both conditions.
+\clearpage
+\section*{7. Attribution under fixed attacks}\label{sec:fig7}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/S-R8.pdf}
+\caption{Attribution to the target (A) or another registered user (B) with no follow-up distortion or after JPEG 80. Each cell has 1,000 trials. The bars show two-sided 95\% Clopper--Pearson intervals. A target hit indicates successful transfer for copy or replay, and survival of the original identity after blur or variational autoencoder (VAE) reconstruction.}\label{fig:s7}
+\end{figure}
+\begingroup\renewcommand{\arraystretch}{1.0}
+\input{tables/S-R8.tex}
+\endgroup
+The public detector found a source cluster in 1,000/1,000 images. Replay re-embedded the largest cluster's centroid bits or its decoded BCH16 word. The residual-copy oracle had access to the clean victim image. Gaussian blur used the detected mask. VAE reconstruction decoded the latent mode. The tests exclude full diffusion regeneration, learned removal and adaptive optimisation. Target and other-user events may co-occur.
+\clearpage
+\section*{8. Processing time and memory}\label{sec:fig8}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/S-R9.pdf}
+\caption{Median CUDA processing times on the RTX 5080. A shows embedding with compositing for one, five or nine regions sharing one payload, and detection on the input image. B shows decoder workloads on a logarithmic scale, normalised from 4,096 regions. The BCH16 measurement includes a registry check. The BCH21 measurement ends with the codebook search.}\label{fig:s8}
+\end{figure}
+\subsection*{Interpreting the runtime estimate}
+The 256-pixel estimate for five repeated regions at batch size one adds 57.39 ms for compositing including embedding, 14.12 ms for detection, 5.28 ms for clustering and region statistics, and 0.0020 ms for amortised decoding. The sum of the unrounded stage medians is 76.79 ms. This estimate excludes image loading and preprocessing.
+Each cell uses the first batch of DIV2K images for its batch size. Two warm-up iterations precede 20, 10, 5 and 3 timed repetitions at 256, 512, 1,024 and 2,048 pixels, respectively. Decoder timings use 10 repetitions with synthetic logits. Memory is the peak allocation reported by PyTorch during each operation, including resident tensors.
+Supplementary Table~S20 separately varies the number of distinct IDs.
+\input{tables/S-R9.tex}
+\input{tables/S-R9-memory.tex}
+\clearpage
+\section*{Distortion-specific false attribution}\label{sec:fa}
+\begin{table}[H]\centering\footnotesize
+\setlength{\tabcolsep}{2.7pt}
+\caption{Method C in Open Images. Each registry has a separate fixed threshold calibrated on 5,000 images. Every distortion is applied to the same 5,000 test scenes. FA is the observed scene rate in percent, with counts in parentheses. Upper limits are one-sided 98.75\% Clopper--Pearson bounds in percent. These bounds are pointwise and do not adjust for multiple comparisons.}\label{tab:facells}
+\begin{tabular}{@{}lrrrrrrrr@{}}\toprule
+& \multicolumn{2}{c}{1,000 IDs} & \multicolumn{2}{c}{10,000 IDs} & \multicolumn{2}{c}{30,000 IDs} & \multicolumn{2}{c}{60,000 IDs}\\
+Distortion & FA & Upper & FA & Upper & FA & Upper & FA & Upper\\\midrule
+None & 0.02 (1) & 0.128 & 0.04 (2) & 0.162 & 0.06 (3) & 0.195 & 0.08 (4) & 0.225\\
+Horizontal flip & 0.02 (1) & 0.128 & 0.06 (3) & 0.195 & 0.04 (2) & 0.162 & 0.12 (6) & 0.284\\
+Brightness 1.5 & 0.06 (3) & 0.195 & 0.14 (7) & 0.312 & 0.10 (5) & 0.255 & 0.20 (10) & 0.394\\
+Brightness 2.0 & 0.10 (5) & 0.255 & 0.20 (10) & 0.394 & 0.10 (5) & 0.255 & 0.20 (10) & 0.394\\
+Contrast 1.5 & 0.14 (7) & 0.312 & 0.12 (6) & 0.284 & 0.02 (1) & 0.128 & 0.06 (3) & 0.195\\
+Contrast 2.0 & 0.06 (3) & 0.195 & 0.26 (13) & 0.473 & 0.20 (10) & 0.394 & 0.24 (12) & 0.447\\
+Hue $-0.1$ & 0.04 (2) & 0.162 & 0.06 (3) & 0.195 & 0.08 (4) & 0.225 & 0.10 (5) & 0.255\\
+Hue $+0.1$ & 0.02 (1) & 0.128 & 0.06 (3) & 0.195 & 0.10 (5) & 0.255 & 0.16 (8) & 0.340\\
+Saturation 1.5 & 0.02 (1) & 0.128 & 0.06 (3) & 0.195 & 0.02 (1) & 0.128 & 0.10 (5) & 0.255\\
+Saturation 2.0 & 0.00 (0) & 0.088 & 0.10 (5) & 0.255 & 0.06 (3) & 0.195 & 0.12 (6) & 0.284\\
+Blur 3 & 0.02 (1) & 0.128 & 0.04 (2) & 0.162 & 0.04 (2) & 0.162 & 0.08 (4) & 0.225\\
+Blur 17 & 0.12 (6) & 0.284 & 0.10 (5) & 0.255 & 0.26 (13) & 0.473 & 0.42 (21) & 0.676\\
+Median 3 & 0.04 (2) & 0.162 & 0.04 (2) & 0.162 & 0.02 (1) & 0.128 & 0.04 (2) & 0.162\\
+Median 7 & 0.08 (4) & 0.225 & 0.20 (10) & 0.394 & 0.14 (7) & 0.312 & 0.22 (11) & 0.421\\
+JPEG 80 & 0.30 (15) & 0.525 & 0.64 (32) & 0.942 & 0.28 (14) & 0.499 & 0.46 (23) & 0.725\\
+JPEG 50 & 0.50 (25) & 0.774 & 0.08 (4) & 0.225 & 0.00 (0) & 0.088 & 0.02 (1) & 0.128\\
+Crop 0.33 & 0.08 (4) & 0.225 & 0.14 (7) & 0.312 & 0.00 (0) & 0.088 & 0.04 (2) & 0.162\\
+Crop 0.5 & 0.28 (14) & 0.499 & 0.38 (19) & 0.626 & 0.18 (9) & 0.367 & 0.30 (15) & 0.525\\
+Resize 0.5 & 0.00 (0) & 0.088 & 0.06 (3) & 0.195 & 0.08 (4) & 0.225 & 0.10 (5) & 0.255\\
+Rotate $-10$ deg. & 0.20 (10) & 0.394 & 0.42 (21) & 0.676 & 0.40 (20) & 0.651 & 0.66 (33) & 0.966\\
+Rotate $+10$ deg. & 0.24 (12) & 0.447 & 0.52 (26) & 0.798 & 0.40 (20) & 0.651 & 0.74 (37) & 1.061\\
+Perspective 0.1 & 0.34 (17) & 0.576 & 0.34 (17) & 0.576 & 0.30 (15) & 0.525 & 0.60 (30) & 0.895\\
+Perspective 0.5 & 0.42 (21) & 0.676 & 0.20 (10) & 0.394 & 0.06 (3) & 0.195 & 0.16 (8) & 0.340\\
+Combined & 0.00 (0) & 0.088 & 0.00 (0) & 0.088 & 0.00 (0) & 0.088 & 0.00 (0) & 0.088\\
+Flip + C & 0.14 (7) & 0.312 & 0.10 (5) & 0.255 & 0.12 (6) & 0.284 & 0.22 (11) & 0.421\\
+Flip + C + J & 0.90 (45) & 1.248 & 0.30 (15) & 0.525 & 0.02 (1) & 0.128 & 0.06 (3) & 0.195\\
+\bottomrule\end{tabular}\end{table}
+Flip denotes horizontal flip, C denotes contrast 1.5 and J denotes JPEG 80. Combined denotes JPEG 80, brightness 1.5 and crop 0.5. The results for the primary scene assignment in Supplementary Table~S5 use only one distortion per image.
+Upper limits exceeded 1\% in 2 of 104 cells. These were Rotate $+10$ deg. at 60,000 IDs (1.061\%), Flip + C + J at 1,000 IDs (1.248\%).
+\clearpage
+\section*{Codebook seeds and regional measurements}\label{sec:regional}
+\begin{table}[H]\centering\footnotesize
+\caption{Recovery by distortion, in percent. Each row reports the observed rate for BCH16, the original RND16 codebook and the range across five additional random codebooks. These ranges describe seed variation. The V4 equivalence decision uses the paired interval in the primary condition only.}\label{tab:seeds}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Distortion & BCH16 & Original RND16 & Five-seed range\\\midrule
+None & 99.76 & 99.79 & 99.75--99.80\\
+Horizontal flip + contrast 1.5 & 93.87 & 93.71 & 93.62--94.02\\
+JPEG 80 & 77.97 & 77.23 & 77.13--77.99\\
+Median 7 & 95.99 & 95.51 & 95.23--95.63\\
+Resize 0.5 & 99.31 & 99.31 & 99.25--99.39\\
+Rotate $+10$ deg. & 86.90 & 86.81 & 86.66--87.46\\
+\bottomrule\end{tabular}\end{table}
+\begin{table}[H]\centering\footnotesize
+\caption{Local structural similarity (SSIM, post hoc) across 1,000 paired COCO test images. The 11-pixel Gaussian SSIM map is averaged over valid window centres inside the union of embedded masks. The full-image layout uses all valid centres. Paired 98.75\% bootstrap intervals resample images.}\label{tab:ssim}
+\begin{tabular}{@{}lrrl@{}}\toprule
+Layout & RAW mean & BCH16 mean & BCH16 minus RAW [CI]\\\midrule
+One region & 0.96544 & 0.96541 & -0.000027 [-0.000110, +0.000053]\\
+Three regions & 0.96455 & 0.96455 & -0.000005 [-0.000054, +0.000043]\\
+Five regions & 0.96583 & 0.96583 & -0.000001 [-0.000039, +0.000036]\\
+Full image & 0.96628 & 0.96628 & -0.000001 [-0.000044, +0.000045]\\
+\bottomrule\end{tabular}\end{table}
+Region PSNR in Supplementary Tables~S9 and S10 pools squared errors over the union of embedded masks. SSIM evaluates windows, so some pixels outside a mask can contribute to an SSIM value centred inside it.
+Supplementary Table~S21 treats individual masks separately.
+\subsection*{Reanalysis of identity assignments (post hoc)}
+For the 500 reserve images per condition in manuscript Table~2, the primary permutation used seed 20261109. We reapplied 1,000 permutations (seeds 20262000--20262999) to the same saved detections. Each region--key pair counted at most once per event type. An accepted ID can differ from the target for its assigned region yet match another target on the same image. These repeated assignments are dependent.
+Without distortion, targeted impersonation occurred in 0/500 images under the primary key. Other registered identities appeared in 40/500 images, including 39/500 with an identity outside all five targets. Among the 1,000 additional permutations, 10 yielded at least one targeted hit, for 26 targeted region--key pairs in total.
+After horizontal flip and contrast scaling by 1.5, targeted impersonation occurred in 0/500 images under the primary key. Other registered identities appeared in 39/500 images, including 38/500 with an identity outside all five targets. Among the 1,000 additional permutations, 10 yielded at least one targeted hit, for 25 targeted region--key pairs in total.
+\clearpage
+\section*{Absolute merge and recovery rates}\label{sec:h3cells}
+\begin{table}[H]\centering\footnotesize
+\caption{Merge rates for the design in manuscript Fig.~4a, including a random BCH16 control. Each cell has one outcome per image across 3,000 test images. Values are rates with post hoc two-sided 98.75\% Clopper--Pearson intervals, in percent.}\label{tab:merge}
+\begin{tabular}{@{}lrr@{}}\toprule
+Pair & No distortion & Horizontal flip + contrast 1.5\\\midrule
+RAW, distance 1 & 96.23 [95.28, 97.05] & 80.37 [78.49, 82.15]\\
+RAW, distance 2 & 52.73 [50.44, 55.02] & 53.80 [51.51, 56.08]\\
+RAW, distance 3 & 24.07 [22.14, 26.07] & 29.83 [27.76, 31.97]\\
+RAW, distance 4 & 10.87 [9.49, 12.36] & 17.10 [15.42, 18.88]\\
+RAW, distance 6 & 1.43 [0.95, 2.07] & 4.97 [4.03, 6.04]\\
+RAW, distance 8 & 0.20 [0.05, 0.51] & 1.53 [1.03, 2.19]\\
+RAW, random & 0.00 [0.00, 0.17] & 0.07 [0.00, 0.30]\\
+BCH16, nearest & 0.47 [0.21, 0.88] & 1.53 [1.03, 2.19]\\
+BCH16, random & 0.00 [0.00, 0.17] & 0.00 [0.00, 0.17]\\
+\bottomrule\end{tabular}\end{table}
+\begin{table}[H]\centering\footnotesize
+\caption{Recovery rates underlying manuscript Fig.~2a, in percent with 98.75\% image-cluster bootstrap intervals. Each estimate pools eligible messages across $k=1$--5 for that distortion in the archived V4 WAM-COCO test data.}\label{tab:recovery}
+\begin{tabular}{@{}lrr@{}}\toprule
+Distortion & RAW exact & BCH16 soft\\\midrule
+None & 80.79 [79.94, 81.64] & 99.84 [99.74, 99.92]\\
+Horizontal flip & 74.96 [73.97, 75.93] & 99.74 [99.61, 99.84]\\
+Brightness 1.5 & 59.89 [58.68, 61.10] & 94.11 [93.48, 94.76]\\
+Brightness 2.0 & 44.05 [42.71, 45.33] & 84.91 [83.92, 85.91]\\
+Contrast 1.5 & 59.96 [58.67, 61.23] & 97.12 [96.68, 97.55]\\
+Contrast 2.0 & 43.80 [42.49, 45.13] & 92.54 [91.85, 93.24]\\
+Hue $-0.1$ & 71.17 [70.07, 72.25] & 99.44 [99.24, 99.62]\\
+Hue $+0.1$ & 68.44 [67.31, 69.55] & 99.32 [99.10, 99.50]\\
+Saturation 1.5 & 79.11 [78.19, 80.00] & 99.75 [99.63, 99.85]\\
+Saturation 2.0 & 76.99 [76.00, 77.96] & 99.59 [99.42, 99.73]\\
+Blur 3 & 77.22 [76.26, 78.17] & 99.77 [99.65, 99.87]\\
+Blur 17 & 39.78 [38.53, 41.03] & 96.33 [95.85, 96.81]\\
+Median 3 & 73.77 [72.76, 74.78] & 99.77 [99.66, 99.87]\\
+Median 7 & 29.27 [28.13, 30.36] & 96.20 [95.72, 96.65]\\
+JPEG 80 & 5.53 [5.03, 6.05] & 77.66 [76.56, 78.72]\\
+JPEG 50 & 0.06 [0.02, 0.12] & 17.48 [16.58, 18.36]\\
+Crop 0.33 & 0.19 [0.10, 0.29] & 21.10 [20.12, 22.05]\\
+Crop 0.5 & 1.11 [0.92, 1.31] & 39.42 [38.39, 40.40]\\
+Resize 0.5 & 69.13 [67.99, 70.23] & 99.48 [99.31, 99.65]\\
+Rotate $-10$ deg. & 12.18 [11.47, 12.92] & 87.32 [86.39, 88.22]\\
+Rotate $+10$ deg. & 11.98 [11.22, 12.73] & 87.10 [86.16, 87.98]\\
+Perspective 0.1 & 17.29 [16.60, 18.00] & 88.99 [88.21, 89.74]\\
+Perspective 0.5 & 1.32 [1.16, 1.47] & 29.85 [29.06, 30.63]\\
+JPEG 80 + brightness 1.5 + crop 0.5 & 0.00 [0.00, 0.00] & 0.01 [0.00, 0.02]\\
+Horizontal flip + contrast 1.5 & 50.84 [49.53, 52.17] & 94.38 [93.72, 95.01]\\
+Horizontal flip + contrast 1.5 + JPEG 80 & 0.00 [0.00, 0.00] & 0.28 [0.18, 0.40]\\
+\bottomrule\end{tabular}\end{table}
+\clearpage
+\section*{Additional analyses}\label{sec:extra}
+\input{audit_extra.tex}
+\clearpage
+\section*{Reproducibility and checksums}\label{sec:repro}
+\subsection*{GPU hardware and host operations}
+The original experiments used an NVIDIA GeForce RTX 4090 GPU. The additional experiments used an NVIDIA GeForce RTX 5080 GPU (compute capability 12.0, 15.92 GiB), PyTorch 2.7.1+cu128, torchvision 0.22.1+cu128, CUDA 12.8 and cuDNN build 90701. We disabled TensorFloat-32 and cuDNN benchmarking. The environment check selected GPU image decoding, GPU JPEG processing and GPU masks.
+Initial embedding and detection batch sizes were 256 px 16/16, 512 px 16/16, 1024 px 16/16, 2048 px 8/8. The DBSCAN chunk size was 8. The protocol lists experiment-specific overrides.
+CUDA handled WAM inference (FP32), image transforms, image metrics and the main statistical reductions (FP64). The host handled files, scheduling, scalar control flow, initialisation of LPIPS constants, serialisation, plots and checksums. Early statistical routines used host-side Holm adjustment and decision comparisons. Amendment 22 moved these steps to CUDA for the corrected analyses.
+\subsection*{Data sources and SHA-256 checksums}
+COCO val2017 splits use the original sorted filenames. Open Images V7 validation includes 5,000 calibration and 5,000 test images. DIV2K comprises 900 training and validation images. The manifests identify the inputs and per-image hashes.
+\begin{tabular}{@{}ll@{}}\toprule File or dataset & SHA-256\\\midrule
+{\small V5 protocol} & {\footnotesize\texttt{1b2a2d0fe9a0c7aaa9ecb5bb1557a6ed3c019eb86c90360d84504727748336dd}}\\
+{\small V5 lock} & {\footnotesize\texttt{7ec7461a5b9072e5e6919d5cc866852f4fa88cd96d0bd73cc10d7f1e4eff8a93}}\\
+{\small Revision protocol} & {\footnotesize\texttt{33b3aad005f0ca5841432578312f09a539291e74f2ee3df7b802e5b1c7f71728}}\\
+{\small Revision lock log} & {\footnotesize\texttt{689c150f8f7d5a11659406a1fdf9040b55c5a847201e4bd5aeceb14be483385a}}\\
+{\small Revision environment} & {\footnotesize\texttt{664cc8aebe1b48e985142604ef168779d5751fd0bd83eb35d73ef69d8062de9a}}\\
+{\small V3 thresholds} & {\footnotesize\texttt{9e6f728e7fed8bb2912754c2ae93bc3f6b8ae06672f2a2c9937f027d518c5b83}}\\
+{\small Open Images manifest} & {\footnotesize\texttt{67ed3fd52e61ddbe213ed01fd9836377b2269b30e2eb831fa672fa57928c554f}}\\
+{\small DIV2K HR manifest} & {\footnotesize\texttt{833d5a217e5d5b3377c926c6d38326eb49f44543338ba1dfbf76181e8f35d6f8}}\\
+{\small COCO image manifest} & {\footnotesize\texttt{ac05119bb1f16641cf7ff988c9aa54ea396206f19c562301de5648795c9789dd}}\\
+{\small COCO annotations} & {\footnotesize\texttt{e8c7f7908f1d7278341fae127d0da654f102f11bd7b21d8aeefa635b8c810b6f}}\\
+{\small COCO dev list} & {\footnotesize\texttt{6763fc448ed196d2fd0c897de960dbe3fe307351625c7e62360cc4e50bbf3991}}\\
+{\small COCO cal list} & {\footnotesize\texttt{fb7fc19ccc50ece485d56983050822c86819525932087834096e604353eded4d}}\\
+{\small COCO test list} & {\footnotesize\texttt{938c55959679473238a3e94b2aeb2448ae2141d71c4b6edf2d0f81f7d77b0fc4}}\\
+{\small COCO reserve list} & {\footnotesize\texttt{8f0826d57382a8efd65f4c49d4994ac407b5616b97d9f8fa49a74b486aa576de}}\\
+{\small Checkpoint wam\_coco} & {\footnotesize\texttt{e8d65bd1278e63aac7aa587d63ccbfdc64f083e31bc936132aeb49e9438c5f5e}}\\
+{\small Checkpoint wam\_mit} & {\footnotesize\texttt{90ef232384e023bd63245eb0c131abd69d2afc7b8f17a71ccedceb542bf009e2}}\\
+{\small BCH16 codebook} & {\footnotesize\texttt{baeedf4bf8f744ef5f6fde6cceacca682887b1443a17b0488b2e5a0a65b74ea2}}\\
+{\small BCH21 codebook} & {\footnotesize\texttt{5e826b2ce30f1c31e057ff0d5ac09b95b4485b06d4055cef4edc8cd97cd58473}}\\
+{\small RND16 codebook} & {\footnotesize\texttt{be9ce046413ced68dc0a35dc9228a4a595a8236ae17559f7330e9ccf4115af97}}\\
+\bottomrule\end{tabular}\par
+\clearpage
+\section*{Revision plan amendment register}\label{sec:amendments}
+The after-data flag includes preliminary and diagnostic outputs. Each entry gives the purpose of the change and the SHA-256 hash of the plan. Changes limited to the implementation can share a plan hash. The lock log includes the source hashes for each entry.
+\small\begin{tabular}{@{}rrp{.74\textwidth}@{}}\toprule Entry & After data & Purpose and plan SHA-256\\\midrule
+0 & No & Initial supplementary lock.\par{\footnotesize\texttt{6387431bac4f85ef4a1fd9212e83eceae3d3aa95e5d5fd33b7953857bc9d45ea}}\\[.55em]
+1 & No & Stage compressed bytes for the CUDA JPEG interface.\par{\footnotesize\texttt{6387431bac4f85ef4a1fd9212e83eceae3d3aa95e5d5fd33b7953857bc9d45ea}}\\[.55em]
+2 & No & Serialize the GPU bootstrap check as a Python scalar.\par{\footnotesize\texttt{6387431bac4f85ef4a1fd9212e83eceae3d3aa95e5d5fd33b7953857bc9d45ea}}\\[.55em]
+3 & No & Recreate RV0 inputs on CUDA.\par{\footnotesize\texttt{23238ad063b9d7de4e450647086e151616fb3c029067d10168aeac41137e0c43}}\\[.55em]
+4 & Yes & Match 4:2:0 sampling and integer resize on CUDA.\par{\footnotesize\texttt{b5025077a32fe48b2d1b6d53e5b02026dc6af520ce51a4349cde49a62cd23d20}}\\[.55em]
+5 & Yes & Pin the integer JPEG codec and RV0 batching.\par{\footnotesize\texttt{9d3c37c7b5442386c84459739b6df7ce5153b275d0d5fa40f76bad734663b442}}\\[.55em]
+6 & Yes & Use correctly rounded float32 division for pixel normalization.\par{\footnotesize\texttt{9d3c37c7b5442386c84459739b6df7ce5153b275d0d5fa40f76bad734663b442}}\\[.55em]
+7 & Yes & Preserve V4 decoding arithmetic and argmax order.\par{\footnotesize\texttt{9d3c37c7b5442386c84459739b6df7ce5153b275d0d5fa40f76bad734663b442}}\\[.55em]
+8 & Yes & Enforce scoped FP32 settings in the RV0 embedder.\par{\footnotesize\texttt{9d3c37c7b5442386c84459739b6df7ce5153b275d0d5fa40f76bad734663b442}}\\[.55em]
+9 & Yes & Match fixed-point resize coefficient construction.\par{\footnotesize\texttt{9d3c37c7b5442386c84459739b6df7ce5153b275d0d5fa40f76bad734663b442}}\\[.55em]
+10 & Yes & Add a diagnostic cuDNN 8.9.2 convolution replay.\par{\footnotesize\texttt{9d3c37c7b5442386c84459739b6df7ce5153b275d0d5fa40f76bad734663b442}}\\[.55em]
+11 & Yes & Audit convolution variants and pin WAM source hashes.\par{\footnotesize\texttt{9d3c37c7b5442386c84459739b6df7ce5153b275d0d5fa40f76bad734663b442}}\\[.55em]
+\bottomrule\end{tabular}\normalsize\clearpage\subsection*{Amendments (continued)}
+\small\begin{tabular}{@{}rrp{.74\textwidth}@{}}\toprule Entry & After data & Purpose and plan SHA-256\\\midrule
+12 & Yes & Authorize GPU P4 smoke tests and fixed-threshold replay.\par{\footnotesize\texttt{26336aaf3082aa5e091a5c2f69c95047a94cfe39f7d67decdf3a5c67383b8371}}\\[.55em]
+13 & Yes & Authorize H1 runs and bound CUDA median scratch space.\par{\footnotesize\texttt{5a952597438d3a3c22f8a1316427a859232faa59f9d4c2db95f8d9525b5cda05}}\\[.55em]
+14 & Yes & Batch JPEG, schedule PNG decode, fuse kernels and cache inputs.\par{\footnotesize\texttt{2514ec71f99f8f8fc7774f02591bd7ee46b07809f445a997c990e34aa117914a}}\\[.55em]
+15 & Yes & Add CUDA YCCK and exact distance histograms.\par{\footnotesize\texttt{ff5ecde16647bdcf01acc38d5d5d9a9895713536bfee6e4f8667a02af34acbca}}\\[.55em]
+16 & Yes & Generate the P6 metrics report from completed GPU analyses.\par{\footnotesize\texttt{ff5ecde16647bdcf01acc38d5d5d9a9895713536bfee6e4f8667a02af34acbca}}\\[.55em]
+17 & Yes & Authorize P7 and move group/seed/statistic calculations to CUDA.\par{\footnotesize\texttt{79cc2d246fc6238e54d1c2298b16729316c06670698e8b1129a751fae2b0054c}}\\[.55em]
+18 & Yes & Authorize P8 and fix GPU initialization and figure export.\par{\footnotesize\texttt{08a225460b49fb44ab6b33c17776326e81f6c829397489776cd81cbddf9e1cd5}}\\[.55em]
+19 & Yes & Move LPIPS constants to CUDA after initialization.\par{\footnotesize\texttt{08a225460b49fb44ab6b33c17776326e81f6c829397489776cd81cbddf9e1cd5}}\\[.55em]
+20 & Yes & Authorize P9 and pin the reconstruction model revision.\par{\footnotesize\texttt{3c8dd466f133e65ae090c4a067ca4348aeca0524da9dbe088230c7926c4b8e0b}}\\[.55em]
+21 & Yes & Authorize P10 CUDA timing and memory benchmarks.\par{\footnotesize\texttt{33b3aad005f0ca5841432578312f09a539291e74f2ee3df7b802e5b1c7f71728}}\\[.55em]
+22 & Yes & Correct perspective strength and RND16 generation, replay affected observations and move Holm adjustment and decision rules to CUDA.\par{\footnotesize\texttt{33b3aad005f0ca5841432578312f09a539291e74f2ee3df7b802e5b1c7f71728}}\\[.55em]
+\bottomrule\end{tabular}\normalsize
+\subsection*{Scope of the post-data correction}
+The revision pipeline passed the random seed in place of the perspective strength in the attribution analyses and replenished duplicated random codewords using an oversized sorted draw. We separated the seed from the specified strength and restored the V4 draw count and permutation order. We repeated the H2 calibration and test runs, near-miss sweep and Open Images registry experiments. For recovery, we replaced affected RND16 observations, refitted the noise model and recomputed dependent results. The original V4 records and decision criteria remain unchanged.
+\clearpage
+\section*{Archived measurements and analysis code}\label{sec:records}
+The accompanying \nolinkurl{p12_review_records.zip} includes per-image measurements, supplementary reports, code, protocol records and input manifests. The file \nolinkurl{SHA256SUMS} covers every other file in the packet. The locked source hashes identify the code revision. The archive does not contain original dataset collections, model weights or full intermediate tensor dumps.
+\subsection*{Compressed JSON Lines records}
+\begin{tabular}{@{}l@{}}\toprule Record and SHA-256\\\midrule
+\nolinkurl{v3_cal_records.jsonl.gz}\\{\footnotesize\texttt{a23fdd0793451a274fc4be4d83a191d6ee9c0a9b4213686a66f72c9dd497b80c}}\\[.45em]
+\nolinkurl{v4_h1_records_wam_coco.jsonl.gz}\\{\footnotesize\texttt{c44088ba7d468f2e774582826fd36dc25110175f52ce8ee0ea8cf993c2c66745}}\\[.45em]
+\nolinkurl{v4_h1_records_wam_mit.jsonl.gz}\\{\footnotesize\texttt{025f26ddc97ecfe5068a04a3c260bad1b8f0e46afcab6e7fa68531ab63dce6bf}}\\[.45em]
+\nolinkurl{v4_h2_records.jsonl.gz}\\{\footnotesize\texttt{adbc688bf8b6623080410a78fab7efdcd1823879cedfe7658482ed2605ef187e}}\\[.45em]
+\nolinkurl{v4_h3_records.jsonl.gz}\\{\footnotesize\texttt{b5b5000a9eb533bd3f11bc38e19f6e26d8785014d3a3deeeae8bb6b4390a65b3}}\\[.45em]
+\nolinkurl{extra_E3b_records.jsonl.gz}\\{\footnotesize\texttt{dd0d5654184e1081159cd9448017bffd508004e72edf42bdc317b0b43220aaa9}}\\[.45em]
+\nolinkurl{review_F16_records.jsonl.gz}\\{\footnotesize\texttt{10df0b95b9ae01e87760a555ae9ac1332001601ce88b213672f9608d79a1eefd}}\\[.45em]
+\nolinkurl{review_R4_records.jsonl.gz}\\{\footnotesize\texttt{4b3d9ddd5a0f0e71157abcc28cbb1b6bca89c800a5a6b54152620b6018cfa618}}\\[.45em]
+\nolinkurl{audit_masks.jsonl.gz}\\{\footnotesize\texttt{0d509d11c4aa81e406e6317045683cc1c32acc6d1cf6427eca5da4f5f03daf27}}\\[.45em]
+\bottomrule\end{tabular}\par
+\subsection*{Using the records}
+V3 contains calibration scores. V4 contains recovery and attribution outcomes and merge indicators. E3b supplies the fixed-suffix comparison. F16 contains assignment sets and decoded regions. R4 and the additional mask records contain image quality measurements. The supplementary per-image arrays are in \nolinkurl{audit_images.zip}. The key analysis is in \nolinkurl{p12_audit_evidence/f16_gpu.json}.
+See \nolinkurl{README.txt} for rebuild instructions and \nolinkurl{reports/rev1/p11_sources.md} for the mapping from plots and tables to source fields. Supplementary summaries are in \nolinkurl{reports/rev1/}. Experimental code is in \nolinkurl{scripts/rev1/} and \nolinkurl{src/wamrev/}. Analysis and figure generators are in \nolinkurl{scripts/rev1_report/}. Running inference requires the external data, weights and software specified in the protocols.
+\end{document}

@@ -1,0 +1,39 @@
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Registry operating points and finite-null probabilities, in percent. The upper panel counts finite nulls among 5,000 calibration scenes and evaluates FA and R on 5,000 test scenes. FA upper bounds are one-sided 98.75\% limits. The lower panel pools one assigned condition per image across 10,000 images for method C and gives two-sided 98.75\% Clopper--Pearson intervals. Predictions use the 1,000-ID baseline. A uses negative Hamming distance, B the gap between the two highest inner products and C the highest inner product. Supplementary Table~S15 gives the per-distortion results for C.}
+\label{tab:s-r4}
+\par\smallskip\textbf{Full calibration}\par\smallskip
+\begin{tabular}{@{}rlrrrrrrr@{}}
+\toprule
+IDs & Method & FA count & FA & FA upper & Correct/eligible & R & $\tau$ & Finite nulls \\
+\midrule
+1,000 & A & 1 & 0.02 & 0.128 & 2,413/5,743 & 42.02 & -1.00 & 3,243 \\
+10,000 & A & 1 & 0.02 & 0.128 & 2,413/5,743 & 42.02 & -1.00 & 3,281 \\
+30,000 & A & 1 & 0.02 & 0.128 & 2,413/5,743 & 42.02 & -1.00 & 3,290 \\
+60,000 & A & 1 & 0.02 & 0.128 & 2,413/5,743 & 42.02 & -1.00 & 3,303 \\
+1,000 & B & 6 & 0.12 & 0.284 & 880/5,743 & 15.32 & 89.43 & 3,182 \\
+10,000 & B & 9 & 0.18 & 0.367 & 1,121/5,743 & 19.52 & 66.11 & 3,236 \\
+30,000 & B & 10 & 0.20 & 0.394 & 1,457/5,743 & 25.37 & 53.88 & 3,253 \\
+60,000 & B & 13 & 0.26 & 0.473 & 1,487/5,743 & 25.89 & 48.18 & 3,261 \\
+1,000 & C & 8 & 0.16 & 0.340 & 4,584/5,743 & 79.82 & 42.60 & 25 \\
+10,000 & C & 8 & 0.16 & 0.340 & 4,287/5,743 & 74.65 & 71.07 & 229 \\
+30,000 & C & 4 & 0.08 & 0.225 & 4,020/5,743 & 70.00 & 89.37 & 555 \\
+60,000 & C & 7 & 0.14 & 0.312 & 4,012/5,743 & 69.86 & 90.27 & 902 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\par\smallskip\textbf{Finite-null probability}\par\smallskip
+\begin{tabular}{@{}rrr@{}}
+\toprule
+IDs & Observed [CI] & Independence prediction \\
+\midrule
+1,000 & 0.52 [0.36, 0.73] & 0.52 \\
+10,000 & 4.45 [3.95, 4.99] & 5.08 \\
+30,000 & 11.05 [10.28, 11.86] & 14.48 \\
+60,000 & 17.79 [16.84, 18.76] & 26.86 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\end{table}

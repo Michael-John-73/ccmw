@@ -1,0 +1,30 @@
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Recovery in percent with the intervals in Fig.~S1. Both decoders use the same slots. Square and blob masks in panel B cover about 10\% each. Object images are not fully paired.}
+\label{tab:s-r1}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Design & Level & Images & Slots & RAW exact & BCH16 soft \\
+\midrule
+Mask area & 5\% & 1,000 & 6,000 & 24.20 [22.57, 25.83] & 81.60 [80.05, 83.08] \\
+Mask area & 10\% & 1,000 & 6,000 & 45.73 [43.90, 47.57] & 93.00 [92.07, 93.96] \\
+Mask area & 20\% & 1,000 & 6,000 & 67.30 [65.61, 69.02] & 98.48 [97.88, 98.97] \\
+Mask shape & Square & 1,000 & 6,000 & 45.73 [43.90, 47.57] & 93.00 [92.07, 93.96] \\
+Mask shape & Blob & 1,000 & 6,000 & 43.28 [41.48, 45.07] & 92.77 [91.78, 93.73] \\
+Mask shape & Object & 998 & 5,986 & 27.41 [24.89, 30.00] & 79.20 [76.87, 81.49] \\
+Overlap & 0\% & 1,000 & 12,000 & 43.25 [41.73, 44.68] & 94.92 [94.12, 95.68] \\
+Overlap & 10\% & 1,000 & 12,000 & 39.84 [38.40, 41.30] & 93.90 [93.04, 94.73] \\
+Overlap & 25\% & 1,000 & 12,000 & 31.71 [30.31, 33.15] & 90.97 [89.97, 91.96] \\
+Overlap & 50\% & 1,000 & 12,000 & 4.76 [4.11, 5.43] & 78.21 [76.88, 79.48] \\
+Input resolution & 256 & 900 & 16,200 & 46.46 [45.01, 47.92] & 92.62 [91.68, 93.52] \\
+Input resolution & 512 & 900 & 16,200 & 55.90 [54.10, 57.73] & 94.33 [93.40, 95.22] \\
+Input resolution & 1024 & 900 & 16,200 & 59.71 [57.72, 61.73] & 93.69 [92.65, 94.67] \\
+Input resolution & 2048 & 900 & 16,200 & 57.93 [55.75, 60.03] & 91.59 [90.36, 92.77] \\
+Image dataset & COCO (RV2) & 3,000 & 1,082,725 & 43.56 [42.97, 44.13] & 81.55 [81.29, 81.80] \\
+Image dataset & Open Images (RV1) & 2,000 & 720,950 & 42.29 [41.44, 43.13] & 80.09 [79.60, 80.53] \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\end{table}

@@ -1,0 +1,29 @@
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Paired quality differences, BCH16 minus RAW. All intervals are 98.75\% bootstrap intervals. PSNR is in dB and maximum error is in 8-bit levels. The layout gives the number of message regions or full-image embedding.}
+\label{tab:s-r7-paired}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Layout & PSNR & Region PSNR & Max. error \\
+\midrule
+1 & -0.00093 [-0.00486, 0.00299] & -0.00093 [-0.00486, 0.00299] & -0.00800 [-0.02700, 0.01200] \\
+3 & -0.00089 [-0.00298, 0.00128] & -0.00089 [-0.00298, 0.00128] & -0.00100 [-0.02100, 0.02000] \\
+5 & -0.00078 [-0.00236, 0.00082] & -0.00078 [-0.00236, 0.00082] & -0.00700 [-0.02600, 0.01200] \\
+Full & -0.00074 [-0.00264, 0.00116] & -0.00074 [-0.00264, 0.00116] & 0.00600 [-0.01600, 0.02900] \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Layout & SSIM & LPIPS \\
+\midrule
+1 & -0.000003 [-0.000012, 0.000005] & 0.000003 [-0.000031, 0.000039] \\
+3 & -0.000004 [-0.000019, 0.000011] & -0.000044 [-0.000102, 0.000014] \\
+5 & -0.000002 [-0.000022, 0.000018] & -0.000069 [-0.000153, 0.000015] \\
+Full & -0.000001 [-0.000044, 0.000045] & -0.000012 [-0.000232, 0.000209] \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\end{table}

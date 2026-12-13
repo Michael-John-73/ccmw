@@ -1,0 +1,33 @@
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{H1 message errors and visibility sensitivity, in percent. The first panel groups assigned H1 regions by IoU with 98.75\% binomial intervals. The second reports slot recovery with 98.75\% image-cluster bootstrap intervals and varies the visible-area cutoff. Standard recovery uses at least 1,000 visible pixels. The IoU-restricted result also requires a correct region with IoU at least 0.5. H2 counts only accepted matches in the separate analysis below.}
+\label{tab:s-r6}
+\par\smallskip\textbf{Incorrectly decoded messages by IoU [CI]}\par\smallskip
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Codebook & 0--0.25 & 0.25--0.50 & 0.50--0.75 & 0.75--1.00 \\
+\midrule
+RAW & 99.9 [99.8, 99.9] & 98.1 [97.9, 98.2] & 92.4 [92.2, 92.7] & 47.0 [46.8, 47.1] \\
+BCH16 & 86.3 [85.7, 86.9] & 76.5 [76.0, 77.0] & 48.5 [48.0, 48.9] & 5.3 [5.2, 5.4] \\
+BCH21 & 94.6 [94.1, 95.0] & 87.4 [87.0, 87.7] & 66.0 [65.6, 66.4] & 10.3 [10.2, 10.3] \\
+RND16 & 86.1 [85.4, 86.7] & 76.9 [76.4, 77.4] & 49.0 [48.5, 49.4] & 5.5 [5.4, 5.5] \\
+REP16 & 95.7 [95.4, 96.1] & 88.8 [88.4, 89.2] & 71.9 [71.5, 72.3] & 16.8 [16.7, 16.9] \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\par\smallskip\textbf{Slot recovery}\par\smallskip
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Codebook & Standard [CI] & IoU $\geq 0.5$ [CI] & 0 px & 1,000 px & 2,000 px \\
+\midrule
+RAW & 43.56 [42.97, 44.13] & 43.48 [42.89, 44.05] & 40.31 & 43.56 & 43.81 \\
+BCH16 & 81.55 [81.29, 81.80] & 80.50 [80.23, 80.78] & 75.47 & 81.55 & 82.02 \\
+BCH21 & 75.80 [75.46, 76.14] & 75.24 [74.88, 75.58] & 70.15 & 75.80 & 76.24 \\
+RND16 & 81.37 [81.11, 81.63] & 80.33 [80.05, 80.61] & 75.30 & 81.37 & 81.84 \\
+REP16 & 69.77 [69.34, 70.18] & 69.25 [68.82, 69.67] & 64.57 & 69.77 & 70.18 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\end{table}
