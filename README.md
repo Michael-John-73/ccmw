@@ -1,6 +1,6 @@
 # CCMW — Codebook-Constrained soft decoding and calibrated attribution for localized Multi-message Watermarks
 
-We provide the code, the locked execution protocol, the result files, figures and tables for the paper. The sections below document the original study.
+This repository accompanies the revised manuscript and provides the locked protocol, code and results for the original study.
 
 > **Codebook-constrained soft decoding improves message recovery and attribution in localized watermarks**
 
@@ -8,15 +8,28 @@ We provide the code, the locked execution protocol, the result files, figures an
 
 - [Revised manuscript PDF](manuscript/wam_scirep.pdf) and [LaTeX source](manuscript/wam_scirep.tex)
 - [Supplementary Information PDF](manuscript/supplement/p12_supplement.pdf) and [LaTeX source](manuscript/supplement/p12_supplement.tex)
-- [Versioned Zenodo archive](https://doi.org/10.5281/zenodo.25161458) with the manuscript, supplement, revised analysis code, and the accompanying `p12_review_records.zip`
-- [Original archive](https://doi.org/10.5281/zenodo.23225977)
+- The DOI for the revision archive is `10.5281/zenodo.25161458`. It was reserved for the manuscript, supplement, analysis code and measurement records. The DOI resolves after Zenodo publishes the record.
+- The published archive for the original study remains available. [Original Zenodo archive](https://doi.org/10.5281/zenodo.23225977)
 
-The revision reports additional experiments on irregular and overlapping watermark regions, larger inputs, an independent image dataset, registry size, decoding alternatives, fixed attack tests, and runtime and memory. The original H1–H4 decisions are preserved. The revised PDF and Supplementary Information describe the scope and results of the added experiments.
+### Results added in the revision
+
+The revision retains the four pre-specified H1–H4 decisions. On the primary distortion (horizontal flip and 1.5× contrast), exact message recovery was 50.84% for raw WAM and 94.38% for BCH16 soft decoding. In the original 3,000-scene H2 test, method C recovered 2,761/3,442 eligible registered messages (80.2%) with 3/3,000 false attributions. Its one-sided 98.75% false-attribution upper bound was 0.32%.
+
+| Revision experiment | Reported result | Supplementary evidence |
+|---|---|---|
+| Scene geometry and independent data | BCH16 recovered 92.77% for irregular blobs and 79.20% for object masks in the single-message test. Recovery fell from 94.92% to 78.21% as overlap increased from 0% to 50% in the two-message test. On 2,000 Open Images examples it recovered 80.09%. | Table S1 |
+| Resolution | BCH16 recovered 91.59% with three messages in the 2,048-pixel DIV2K input condition. WAM processed a 256-pixel representation internally. | Table S1 |
+| Registry size and calibration | With 5,000 calibration images and 5,000 test images from Open Images, method C recovered 79.82% at 1,000 IDs and 69.86% at 60,000 IDs. Its pointwise 98.75% false-attribution upper bound exceeded 1% in 2 of 104 condition-by-size comparisons. | Tables S5, S6 and S15 |
+| Codebook and decoder controls | Five additional random codebooks recovered 93.62%–94.02% in the primary distortion, compared with 93.87% for BCH16 on the supplementary sample. None of the four alternative decoders showed a significant improvement after Holm adjustment. | Tables S2 and S16 |
+| Distance-matched attribution and spatial errors | On the 400 scenes matched at actual nearest distance eight, the BCH16 registry-only baseline (Bp) recovered 58.57% and full-codebook method C recovered 81.70%. Both had 2/400 false attributions, with a 2.02% upper bound. A separate spatial analysis found 2 wrong identities among 2,739 accepted matches at IoU ≥ 0.5. | Tables S7 and S22 |
+| Copy, replay and removal tests | Copy-and-paste and bit replay yielded 99.60% and 99.30% target attribution without extra distortion. The original target remained attributable in 3.70% of images after masked blur at σ = 4 and 0.80% after variational autoencoder reconstruction. | Fig. S7 and Table S12 |
+| Image quality and runtime | For a single watermark region, BCH16 PSNR was 38.509 dB and SSIM was 0.96541. On the RTX 5080 at 256 pixels, the measured pipeline through region statistics took 84.30 ms with five regions sharing an ID and 82.46 ms with five distinct IDs. | Tables S20 and S21 |
 
 To build the manuscript, run `pdflatex wam_scirep.tex` three times from `manuscript/`. Run `pdflatex p12_supplement.tex` three times from `manuscript/supplement/` to build the supplement.
 
+## Original study and reproducibility
 
-We do **not** propose a new watermarking model, and we do not retrain one. We keep [Watermark Anything (WAM)](https://github.com/facebookresearch/watermark-anything) (Sander et al., ICLR 2025) and its multi-message scene construction unchanged and change only two steps: (i) before embedding, messages are restricted to the codewords of the extended BCH(32,16) code; (ii) after WAM's DBSCAN clustering, every region is decoded by soft maximum-likelihood search over all 65,536 codewords, and an identity is accepted only if it is registered and its score exceeds a conformally calibrated threshold. We fixed the hypotheses, decision rules and protocol before testing, recorded them by SHA-256, and tested four hypotheses (H1–H4) on 3,000 COCO val2017 test images. All four were supported.
+The primary evaluation kept the WAM model and its multi-message scene construction fixed. Before embedding, the method encodes messages as extended BCH(32,16) codewords. After WAM's DBSCAN clustering, the decoder scores all 65,536 codewords against the region's mean bit logits. A registered identity is accepted when its score exceeds a conformally calibrated threshold. The hypotheses, decision rules and protocol were locked by SHA-256 before testing on 3,000 COCO val2017 images. All four H1–H4 hypotheses were supported. [Watermark Anything (Sander et al., ICLR 2025)](https://github.com/facebookresearch/watermark-anything)
 
 [![Processing flow](figures/fig1_flow.png)](figures/fig1_flow.pdf)
 
@@ -110,7 +123,9 @@ scripts/verify/       measurement and analysis scripts (stages below)
 scripts/figures/      figures, tables and algorithm boxes
 scripts/check_locks.py, scripts/build_readme.py
 reports/analysis/     summary results (JSON) of every stage
-figures/              Figures 1–5 (PNG, PDF), Tables 1–2 (Markdown, LaTeX), Algorithms 1–2 (LaTeX), Figure 1 panels and data
+figures/              Original figures, tables, algorithms and Figure 1 data
+manuscript/           Revised manuscript PDF, LaTeX source and figure assets
+manuscript/supplement/ Supplementary Information PDF, LaTeX source, figures and tables
 ```
 
 | Stage | Script | Images | GPU | Output (`reports/analysis/`) |
@@ -137,7 +152,7 @@ figures/              Figures 1–5 (PNG, PDF), Tables 1–2 (Markdown, LaTeX), 
 | Algorithms 1–2 | `figures/build_algorithms.py` | result files | no | `figures/algorithms.tex` |
 | README | `build_readme.py` | result files | no | `README.md` |
 
-The scripts write their per-image records (`*.jsonl.gz`) and summaries to `/workspace/wam/artifacts/<stage>/`; we copied the summaries into `reports/analysis/`. We do not include the per-image records; they are regenerated by the scripts and are available from the corresponding author on request. V3 and V4 stop if any locked hash differs; E1–E4, E3b, R4 and F16 also check their addendum locks. R3, the development H3 recomputation and the Figure 3 curves reuse existing records without new measurement. We generate every number in this README from the files above with `scripts/build_readme.py`; `python scripts/build_readme.py --check` confirms that README.md matches them.
+The scripts write their per-image records (`*.jsonl.gz`) and summaries to `/workspace/wam/artifacts/<stage>/`; we copied the summaries into `reports/analysis/`. The original scripts can regenerate the per-image records. Selected records for checking the manuscript results are included in the revision archive packet. V3 and V4 stop if any locked hash differs; E1–E4, E3b, R4 and F16 also check their addendum locks. R3, the development H3 recomputation and the Figure 3 curves reuse existing records without new measurement. The original-study numbers are generated from the files above by `scripts/build_readme.py`. The revision summary follows the revised manuscript and Supplementary Information. Run `python scripts/build_readme.py --check` to verify the generated README.
 
 ## 7. Results (3,000 test images, `wam_coco`, unless stated)
 
@@ -157,7 +172,7 @@ _Figure 2 — (a) Exact recovery of WAM raw decoding and BCH16 soft decoding for
 | BCH16 soft − REP16 soft | +0.104 [+0.097, +0.111] | BCH16 vs. a repetition code with 16 neighbours at distance 2 per codeword |
 | BCH16 soft − BCH16 hard | +0.053 [+0.048, +0.057] | soft decoding (E1) |
 
-Under this condition the gain therefore comes from well-separated codewords over all 32 bits and from soft decoding, not from the algebraic structure of BCH or a smaller candidate set.
+The fixed-suffix comparison measures the effect of reducing the candidate set. The BCH16 and REP16 comparisons support an additional role for codeword spacing. Holding BCH16 fixed isolates the effect of soft versus hard decoding. The RND16 equivalence result applies to the primary condition.
 
 <details><summary>Exact recovery for all 26 distortions</summary>
 
@@ -246,9 +261,11 @@ On 500 reserve images the PSNR of BCH16 embedding differed from raw embedding by
 | None | 2,500 | 0.999 / 0.998 | −0.002 [−0.004, 0.000] | 2,498/2,500 | 0/2,500 (≤ 0.18%) | 0/500 (≤ 0.87%) | 1.64% / 1.48% [0.84%, 2.36%] | 1.52% |
 | H-flip + contrast 1.5 | 2,500 | 0.945 / 0.948 | +0.002 [−0.006, +0.011] | 2,363/2,500 | 0/2,500 (≤ 0.18%) | 0/500 (≤ 0.87%) | 1.60% / 1.44% [0.80%, 2.24%] | 1.44% |
 
-Supplementary analysis on the 500 reserve images (plan locked before measurement). Attacker: same WAM embedder, public codebook and decoding rule, public ID of the target; no key and no detector queries. PUB: ID = codeword index; KEY: secret permutation of IDs to codewords. Rates are per forged region (five regions per image) unless stated otherwise; region-level upper bounds treat regions as independent, the image-level column does not. Method C with the locked threshold and the registry of 1,000 IDs. Copy/replay, removal and adaptive attacks are not covered.
+Supplementary analysis on the 500 reserve images (plan locked before measurement). Attacker: same WAM embedder, public codebook and decoding rule, public ID of the target; no key and no detector queries. PUB: ID = codeword index; KEY: secret permutation of IDs to codewords. Rates are per forged region (five regions per image) unless stated otherwise; region-level upper bounds treat regions as independent, the image-level column does not. Method C with the locked threshold and the registry of 1,000 IDs. This table covers the original public-codeword forgery experiment.
 
-Calibrated acceptance controls only non-adversarial false attribution. With keyed assignment no targeted impersonation was observed in the tested setting (no image had a successful region; one-sided upper bound 0.87% for this image-level event, 0.18% per region only under an independence assumption), but forged regions were attributed to unrelated registered users at a per-region rate above 1% (median over 1,000 keys). These are per-region rates under attack, not the scene-level false-attribution rate bounded in H2.
+The revision reports the fixed copy, replay, blur and reconstruction tests in Supplementary Fig. S7 and Table S12.
+
+Calibrated acceptance controls only non-adversarial false attribution. The primary secret assignment had zero targeted impersonations in 500 images per condition, with a one-sided 98.75% upper bound of 0.87% for this image-level event. At least one region was attributed to a different registered user in 40/500 undistorted images and 39/500 distorted images. Supplementary Information reports the separate analysis of 1,000 additional assignments. The H2 bound applies to the non-adversarial test protocol.
 
 ### Reproducibility of Algorithms 1 and 2
 
@@ -256,7 +273,9 @@ We re-implemented both algorithms from the pseudocode (`figures/algorithms.tex`)
 
 ## 8. Limitations
 
-We used one model (WAM; decisions with `wam_coco`, `wam_mit` as a check), the 5,000 COCO val2017 images (WAM used the first 10,000) and WAM's 10% checkerboard scenes at 256 × 256 pixels, without irregular masks, other areas or high resolution. The payload drops from 32 to 16 bits (65,536 IDs). Under strong compression combined with other distortions no tested decoder recovered messages. H2 concerns non-adversarial false attribution in mixed scenes with a registry of 1,000 IDs; the effect of the registry size is an approximation. A public codebook cannot resist forgery, and copying, replay, removal and adaptive attacks were not studied. The equal-capacity baseline, image quality, timing and forgery results are supplementary analyses, not locked decisions.
+The pre-specified tests used fixed 10% COCO layouts at 256 × 256 pixels with `wam_coco`. The supplementary experiments assess other layouts, input sizes and datasets with the WAM model. Performance with other localized watermarking systems remains unmeasured. BCH16 supports 65,536 IDs. In both severe compound distortions in Table S19, exact recovery was below 0.3% for raw WAM and BCH16.
+
+H2 concerns non-adversarial false attribution under the original mixture of scenes and a registry of 1,000 IDs. The larger-registry experiments have their own samples and thresholds. The fixed attack tests characterize the evaluated copy, replay, blur and VAE reconstruction settings. Adaptive optimization against the detector, learned removal and full diffusion regeneration remain untested.
 
 ## Third-party material
 
